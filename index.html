@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeepSink GTM Architecture — 5 Systems Across the CDR Revenue Cycle</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  min-height: 100vh;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+  padding: 32px 24px;
+}
+.container { max-width: 1100px; margin: 0 auto; }
+
+/* Header */
+.header { margin-bottom: 40px; }
+.header-brand {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 8px;
+}
+.brand-icon {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: linear-gradient(135deg, #10b981, #0ea5e9);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 700; color: #0f172a;
+}
+.brand-label {
+  font-size: 14px; font-weight: 500; color: #64748b;
+  letter-spacing: 1.5px; text-transform: uppercase;
+}
+.header h1 {
+  font-size: 28px; font-weight: 700; color: #f1f5f9;
+  margin-bottom: 8px; line-height: 1.3;
+}
+.header p {
+  font-size: 15px; color: #94a3b8; max-width: 700px;
+}
+
+/* Timeline */
+.timeline {
+  display: flex; align-items: flex-start; position: relative;
+  padding-bottom: 24px; margin-bottom: 16px;
+}
+.timeline-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  position: relative;
+}
+.timeline-dot {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; z-index: 2; border: 3px solid #0f172a;
+}
+.timeline-phase {
+  font-size: 10px; font-weight: 600; margin-top: 8px;
+  text-align: center; text-transform: uppercase; letter-spacing: 0.8px;
+}
+.timeline-desc {
+  font-size: 10px; color: #64748b; margin-top: 2px; text-align: center;
+}
+.timeline-line {
+  position: absolute; top: 19px; left: 55%; right: -45%;
+  height: 2px; background: #334155; z-index: 1;
+}
+.timeline-arrow {
+  position: absolute; right: 0; top: -4px;
+  width: 0; height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 8px solid #334155;
+}
+
+/* Cards */
+.cards { display: flex; flex-direction: column; gap: 12px; }
+.card {
+  background: #1e293b; border-radius: 12px;
+  border: 1px solid #334155; cursor: pointer;
+  transition: border-color 0.2s; overflow: hidden;
+}
+.card.expanded { border-color: var(--card-color); }
+.card-header {
+  padding: 18px 24px; display: flex; align-items: center; gap: 16px;
+}
+.card-icon {
+  width: 44px; height: 44px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.card-info { flex: 1; min-width: 0; }
+.card-phase {
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 1px; margin-bottom: 2px;
+}
+.card-title { font-size: 17px; font-weight: 600; color: #f1f5f9; }
+.card-subtitle { font-size: 13px; color: #94a3b8; margin-top: 2px; }
+.card-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.card-question {
+  padding: 6px 14px; border-radius: 20px;
+  font-size: 13px; font-weight: 600;
+  font-family: 'IBM Plex Mono', monospace;
+}
+.card-chevron {
+  font-size: 18px; color: #64748b; transition: transform 0.2s;
+}
+.card.expanded .card-chevron { transform: rotate(180deg); }
+
+/* Expanded content */
+.card-body {
+  display: none; padding: 0 24px 24px;
+  border-top: 1px solid #334155;
+}
+.card.expanded .card-body { display: block; }
+.card-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 20px; margin-top: 20px;
+}
+.card-section-label {
+  font-size: 11px; font-weight: 600; color: #64748b;
+  text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px;
+}
+.input-item {
+  background: #0f172a; border-radius: 8px;
+  padding: 10px 14px; border: 1px solid #334155; margin-bottom: 8px;
+}
+.input-name { font-size: 13px; font-weight: 500; color: #e2e8f0; }
+.input-source {
+  font-size: 11px; color: #64748b; margin-top: 3px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+.output-box {
+  border-radius: 8px; padding: 14px 16px; margin-bottom: 16px;
+}
+.output-text { font-size: 14px; font-weight: 500; }
+.tool-tag {
+  background: #0f172a; border: 1px solid #475569;
+  border-radius: 6px; padding: 5px 12px;
+  font-size: 12px; font-weight: 500; color: #cbd5e1;
+  display: inline-block; margin-right: 8px; margin-bottom: 8px;
+}
+.deliverable-box {
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.19);
+  border-radius: 8px; padding: 14px 16px;
+}
+.deliverable-text { font-size: 14px; font-weight: 500; color: #10b981; }
+
+/* Footer */
+.footer-summary {
+  margin-top: 32px; background: #1e293b;
+  border-radius: 12px; border: 1px solid #334155; padding: 24px;
+}
+.footer-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
+}
+.footer-item {
+  text-align: center; padding: 12px 8px;
+  background: #0f172a; border-radius: 8px;
+}
+.footer-item-icon { font-size: 20px; margin-bottom: 6px; }
+.footer-item-label {
+  font-size: 11px; font-weight: 600; margin-bottom: 4px;
+}
+.footer-item-question { font-size: 12px; color: #94a3b8; line-height: 1.4; }
+.footer-closing {
+  margin-top: 16px; padding: 14px 16px;
+  background: #0f172a; border-radius: 8px;
+  border: 1px solid #334155;
+  font-size: 14px; color: #cbd5e1; line-height: 1.6;
+  text-align: center;
+}
+.footer-credit {
+  max-width: 1100px; margin: 16px auto 0;
+  text-align: center; font-size: 12px; color: #475569;
+}
+
+@media (max-width: 768px) {
+  .card-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: repeat(3, 1fr); }
+  .card-right { display: none; }
+  .timeline { overflow-x: auto; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-brand">
+      <div class="brand-icon">D</div>
+      <span class="brand-label">DeepSink · GTM Architecture</span>
+    </div>
+    <h1>5 Systems Across the CDR Revenue Cycle</h1>
+    <p>Each idea covers a different phase — from identifying ready buyers to recovering lost pipeline. Click any card to see the full execution detail.</p>
+  </div>
+
+  <!-- Timeline -->
+  <div class="timeline" id="timeline"></div>
+
+  <!-- Cards -->
+  <div class="cards" id="cards"></div>
+
+  <!-- Footer -->
+  <div class="footer-summary">
+    <div class="card-section-label">How They Connect</div>
+    <div class="footer-grid" id="footerGrid"></div>
+    <div class="footer-closing">
+      The engine identifies the opportunity. These 5 systems close it — scoring accounts before signals fire, automating signal ingestion, executing outreach cleanly across clients, recovering stalled deals, and reactivating lost pipeline quarterly.
+    </div>
+  </div>
+  <div class="footer-credit">Prepared by Ovais · GTM Engineer</div>
+</div>
+
+<script>
+const ideas = [
+  {
+    id: 1, phase: "PRE-SIGNAL", title: "Account Readiness Scoring",
+    subtitle: "Score every buyer BEFORE a signal fires",
+    color: "#0ea5e9", icon: "🎯", question: "WHO is ready to buy?",
+    phaseDesc: "Before any trigger fires",
+    inputs: [
+      { name: "SBTi Commitment Status", source: "← SBTi Dashboard (public CSV)" },
+      { name: "ESG Report CDR Mentions", source: "← Claygent → company websites" },
+      { name: "Carbon-Related Job Postings", source: "← Claygent → LinkedIn Jobs" },
+      { name: "Sector Willingness-to-Pay Tier", source: "← AI classification formula" },
+      { name: "Previous CDR Purchases", source: "← Claygent → CDR.fyi + Google" },
+      { name: "Company Revenue", source: "← Clay enrichment (Clearbit/Apollo)" },
+    ],
+    output: "Account Readiness Score (0–100) per company",
+    tools: ["Clay", "Claygent", "HubSpot"],
+    deliverable: "Scored, ranked prospect list ready on Day 1 per client",
+  },
+  {
+    id: 2, phase: "SIGNAL DETECTION", title: "Trigger Monitoring",
+    subtitle: "Know WHEN to engage and WHY",
+    color: "#8b5cf6", icon: "⚡", question: "WHEN should we act?",
+    phaseDesc: "When something happens",
+    inputs: [
+      { name: "New Sustainability/CDR Hire", source: "← Clay Custom Signal → weekly" },
+      { name: "Peer CDR Purchase", source: "← Make.com → CDR.fyi RSS → every 6hrs" },
+      { name: "ESG Report Published", source: "← Clay Custom Signal → weekly" },
+      { name: "SBTi Status Change / Review Due", source: "← Clay → monthly CSV diff" },
+      { name: "Website CDR Content Added", source: "← Clay Custom Signal → biweekly" },
+      { name: "Regulatory Milestone", source: "← Make.com → Google Alerts → daily" },
+    ],
+    output: "Prioritised Slack alerts with context + suggested action",
+    tools: ["Clay", "Make.com", "Slack", "HubSpot"],
+    deliverable: "AE opens Slack → sees who to contact this week and why",
+  },
+  {
+    id: 3, phase: "OUTBOUND EXECUTION", title: "Multi-Client Outbound System",
+    subtitle: "Execute outreach without burning deliverability",
+    color: "#10b981", icon: "📤", question: "HOW do we reach them?",
+    phaseDesc: "Reaching the buyer",
+    inputs: [
+      { name: "3 domains + 9 inboxes per client", source: "← Smartlead/Instantly" },
+      { name: "14-day warmup protocol", source: "← Automated via sending tool" },
+      { name: "Buyer deconfliction rules", source: "← HubSpot custom properties" },
+      { name: "Sequence templates (3-email + 5-email)", source: "← Notion → Smartlead" },
+      { name: "Client-specific messaging", source: "← Per CDR pathway customisation" },
+      { name: "21-day new client onboarding SOP", source: "← Notion" },
+    ],
+    output: "Isolated sending infrastructure per client, shared system design",
+    tools: ["Smartlead/Instantly", "HubSpot", "Notion"],
+    deliverable: "New client goes live in 21 days, zero cross-client contamination",
+  },
+  {
+    id: 4, phase: "DEAL RECOVERY", title: "Stalled Deal Education Sequence",
+    subtitle: "Unstick deals that go quiet after the meeting",
+    color: "#f59e0b", icon: "📎", question: "WHAT NEXT when deals stall?",
+    phaseDesc: "After the meeting stalls",
+    inputs: [
+      { name: "Stall detection: no activity 14+ days", source: "← HubSpot workflow trigger" },
+      { name: "Asset A: Business Case for CFO", source: "← 1-page PDF" },
+      { name: "Asset B: CDR vs Offsets for Board", source: "← 1-page PDF" },
+      { name: "Asset C: Peer Case Study for Procurement", source: "← 1-page PDF" },
+      { name: "Asset D: Procurement Quick Start", source: "← 1-page guide" },
+      { name: "Re-engagement tracking", source: "← HubSpot email analytics" },
+    ],
+    output: "5-email sequence, each with forwardable content",
+    tools: ["HubSpot"],
+    deliverable: "Champion gets ammunition to sell CDR internally",
+  },
+  {
+    id: 5, phase: "PIPELINE RECOVERY", title: "Quarterly Lost Lead Re-Engagement",
+    subtitle: "Resurface contacts where the market changed under them",
+    color: "#ef4444", icon: "🔄", question: "WHO deserves a second look?",
+    phaseDesc: "Reviving lost opportunities",
+    inputs: [
+      { name: "Export lost/silent contacts (90+ days)", source: "← HubSpot list" },
+      { name: "Re-run all scoring enrichments", source: "← Clay (same as Idea 1)" },
+      { name: "'What Changed' AI research", source: "← Claygent deep search" },
+      { name: "Personalised re-engagement angle", source: "← Clay AI formula" },
+      { name: "Score delta (new score vs old)", source: "← Clay formula column" },
+      { name: "3-email re-engagement sequence", source: "← HubSpot or Smartlead" },
+    ],
+    output: "Filtered list of contacts where something materially changed",
+    tools: ["Clay", "HubSpot", "Claygent"],
+    deliverable: "Quarterly pipeline recovery — yesterday's 'no' becomes today's 'yes'",
+  },
+];
+
+// Render timeline
+const timelineEl = document.getElementById('timeline');
+ideas.forEach((idea, i) => {
+  const item = document.createElement('div');
+  item.className = 'timeline-item';
+  item.innerHTML = `
+    <div class="timeline-dot" style="background:${idea.color};box-shadow:0 0 0 2px ${idea.color}40">${idea.icon}</div>
+    <div class="timeline-phase" style="color:${idea.color}">${idea.phase}</div>
+    <div class="timeline-desc">${idea.phaseDesc}</div>
+    ${i < ideas.length - 1 ? '<div class="timeline-line"><div class="timeline-arrow"></div></div>' : ''}
+  `;
+  timelineEl.appendChild(item);
+});
+
+// Render cards
+const cardsEl = document.getElementById('cards');
+ideas.forEach(idea => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.style.setProperty('--card-color', idea.color);
+
+  const inputsHTML = idea.inputs.map(inp => `
+    <div class="input-item">
+      <div class="input-name">${inp.name}</div>
+      <div class="input-source">${inp.source}</div>
+    </div>
+  `).join('');
+
+  const toolsHTML = idea.tools.map(t => `<span class="tool-tag">${t}</span>`).join('');
+
+  card.innerHTML = `
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-icon" style="background:${idea.color}15;border:1px solid ${idea.color}30">${idea.icon}</div>
+      <div class="card-info">
+        <div class="card-phase" style="color:${idea.color}">Idea ${idea.id} · ${idea.phase}</div>
+        <div class="card-title">${idea.title}</div>
+        <div class="card-subtitle">${idea.subtitle}</div>
+      </div>
+      <div class="card-right">
+        <div class="card-question" style="background:${idea.color}15;color:${idea.color}">${idea.question}</div>
+        <div class="card-chevron">▼</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="card-grid">
+        <div>
+          <div class="card-section-label">Inputs & Data Sources</div>
+          ${inputsHTML}
+        </div>
+        <div>
+          <div class="card-section-label">Output</div>
+          <div class="output-box" style="background:${idea.color}10;border:1px solid ${idea.color}30">
+            <div class="output-text" style="color:${idea.color}">${idea.output}</div>
+          </div>
+          <div class="card-section-label">Tool Stack</div>
+          <div style="margin-bottom:16px">${toolsHTML}</div>
+          <div class="card-section-label">What the AE Gets</div>
+          <div class="deliverable-box">
+            <div class="deliverable-text">${idea.deliverable}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  cardsEl.appendChild(card);
+});
+
+// Render footer
+const footerGrid = document.getElementById('footerGrid');
+ideas.forEach(idea => {
+  const item = document.createElement('div');
+  item.className = 'footer-item';
+  item.style.border = `1px solid ${idea.color}30`;
+  item.innerHTML = `
+    <div class="footer-item-icon">${idea.icon}</div>
+    <div class="footer-item-label" style="color:${idea.color}">IDEA ${idea.id}</div>
+    <div class="footer-item-question">${idea.question}</div>
+  `;
+  footerGrid.appendChild(item);
+});
+
+function toggleCard(header) {
+  const card = header.parentElement;
+  card.classList.toggle('expanded');
+}
+</script>
+</body>
+</html>
